@@ -1,0 +1,83 @@
+# simple int
+
+pub fn main() {
+    11
+}
+
+==>
+
+SourceFile(ModuleFunction(pub,fn,FunctionName(Identifier),ParameterList("(",")"),Block("{",
+    Expression(Integer),
+"}")))
+
+# binary int
+
+pub fn main() {
+    0b01_00_1
+}
+
+==>
+
+SourceFile(ModuleFunction(pub,fn,FunctionName(Identifier),ParameterList("(",")"),Block("{",
+    Expression(Integer),
+"}")))
+
+# octal int
+
+pub fn main() {
+    0o01_234_567
+}
+
+==>
+
+SourceFile(ModuleFunction(pub,fn,FunctionName(Identifier),ParameterList("(",")"),Block("{",
+    Expression(Integer),
+"}")))
+
+# hex int
+
+pub fn main() {
+    0xA_BCD_EF0_123_456_789
+}
+
+==>
+
+SourceFile(ModuleFunction(pub,fn,FunctionName(Identifier),ParameterList("(",")"),Block("{",
+    Expression(Integer),
+"}")))
+
+# negative int
+
+pub fn main() {
+    -11
+}
+
+==>
+
+SourceFile(ModuleFunction(pub,fn,FunctionName(Identifier),ParameterList("(",")"),Block("{",
+    Expression(Integer),
+"}")))
+
+# simple float
+
+pub fn main() {
+    1.2
+}
+
+==>
+
+SourceFile(ModuleFunction(pub,fn,FunctionName(Identifier),ParameterList("(",")"),Block("{",
+    Expression(Float),
+"}")))
+
+# negative float
+
+pub fn main() {
+    -1.2
+}
+
+==>
+
+SourceFile(ModuleFunction(pub,fn,FunctionName(Identifier),ParameterList("(",")"),Block("{",
+    Expression(Float),
+"}")))

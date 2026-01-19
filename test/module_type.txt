@@ -1,0 +1,114 @@
+# External type
+
+type Wibble
+
+==>
+
+SourceFile(ModuleType(type,TypeIdentifier))
+
+# Public type
+
+pub type Wibble
+
+==>
+
+SourceFile(ModuleType(pub,type,TypeIdentifier))
+
+# Opaque type
+
+pub opaque type Wibble
+
+==>
+
+SourceFile(ModuleType(pub,opaque,type,TypeIdentifier))
+
+# Type with parameters
+
+pub type Wibble(a, b)
+
+==>
+
+SourceFile(
+    ModuleType(pub,type,TypeIdentifier,"(",GenericIdentifier,",",GenericIdentifier,")")
+)
+
+# Nullary constructor
+
+pub type Wibble {
+    Wibble
+}
+
+==>
+
+SourceFile(
+    ModuleType(pub,type,TypeIdentifier,"{",
+        ModuleTypeConstructor(TypeIdentifier),
+    "}")
+)
+
+# Unlabelled constructor
+
+pub type Wibble {
+    Wibble(Int, String)
+}
+
+==>
+
+SourceFile(
+    ModuleType(pub,type,TypeIdentifier,"{",
+        ModuleTypeConstructor(TypeIdentifier,"(",
+            ModuleTypeConstructorParameter(Type(ConstructorType(TypeIdentifier))),",",
+            ModuleTypeConstructorParameter(Type(ConstructorType(TypeIdentifier))),
+        ")"),
+    "}")
+)
+
+# Labelled constructor
+
+pub type Wibble {
+    Wibble(label: Int, label: String)
+}
+
+==>
+
+SourceFile(
+    ModuleType(pub,type,TypeIdentifier,"{",
+        ModuleTypeConstructor(TypeIdentifier,"(",
+            ModuleTypeConstructorParameter(Field(Identifier,":",Type(ConstructorType(TypeIdentifier)))),",",
+            ModuleTypeConstructorParameter(Field(Identifier,":",Type(ConstructorType(TypeIdentifier)))),
+        ")"),
+    "}")
+)
+
+# Constructor with generics
+
+pub type Wibble(a) {
+    Wibble(a, String)
+}
+
+==>
+
+SourceFile(
+    ModuleType(pub,type,TypeIdentifier,"(",GenericIdentifier,")","{",
+        ModuleTypeConstructor(TypeIdentifier,"(",
+            ModuleTypeConstructorParameter(Type(GenericIdentifier)),",",
+            ModuleTypeConstructorParameter(Type(ConstructorType(TypeIdentifier))),
+        ")"),
+    "}")
+)
+
+# Multiple constructors
+
+pub type Wibble {
+    Wibble
+    Wobble
+}
+
+==>
+
+SourceFile(
+    ModuleType(pub,type,TypeIdentifier,"{",
+        ModuleTypeConstructor(TypeIdentifier),
+        ModuleTypeConstructor(TypeIdentifier),
+    "}")
+)

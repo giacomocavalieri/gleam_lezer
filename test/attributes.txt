@@ -1,0 +1,85 @@
+# internal annotation
+
+@internal
+pub fn wibble() {}
+
+==>
+
+SourceFile(
+    AttributeItem(
+        Attribute("@",internal),
+        ModuleFunction(pub,fn,FunctionName(Identifier),ParameterList("(",")"),Block("{","}"))
+    )
+)
+
+# external erlang annotation
+
+@external(erlang, "", "")
+pub fn wibble() {}
+
+==>
+
+SourceFile(
+    AttributeItem(
+        Attribute("@",external,"(",erlang,",",String,",",String,")"),
+        ModuleFunction(pub,fn,FunctionName(Identifier),ParameterList("(",")"),Block("{","}"))
+    )
+)
+
+# external javascript annotation
+
+@external(javascript, "", "")
+pub fn wibble() {}
+
+==>
+
+SourceFile(
+    AttributeItem(
+        Attribute("@",external,"(",javascript,",",String,",",String,")"),
+        ModuleFunction(pub,fn,FunctionName(Identifier),ParameterList("(",")"),Block("{","}"))
+    )
+)
+
+# multiple external annotations
+
+@external(erlang, "", "")
+@external(javascript, "", "")
+pub fn wibble() {}
+
+==> 
+
+SourceFile(
+    AttributeItem(
+        Attribute("@",external,"(",erlang,",",String,",",String,")"),
+        Attribute("@",external,"(",javascript,",",String,",",String,")"),
+        ModuleFunction(pub,fn,FunctionName(Identifier),ParameterList("(",")"),Block("{","}"))
+    )
+)
+
+# erlang target annotation
+
+@target(erlang)
+pub fn wibble() {}
+
+==> 
+
+SourceFile(
+    AttributeItem(
+        Attribute("@",target,"(",erlang,")"),
+        ModuleFunction(pub,fn,FunctionName(Identifier),ParameterList("(",")"),Block("{","}"))
+    )
+)
+
+# javascript target annotation
+
+@target(javascript)
+pub fn wibble() {}
+
+==> 
+
+SourceFile(
+    AttributeItem(
+        Attribute("@",target,"(",javascript,")"),
+        ModuleFunction(pub,fn,FunctionName(Identifier),ParameterList("(",")"),Block("{","}"))
+    )
+)

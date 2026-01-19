@@ -1,0 +1,29 @@
+# private constant
+
+const a = 1
+
+==>
+
+SourceFile(ModuleConstant(const,Identifier,"=",Expression(Integer)))
+
+# public constant
+
+pub const b = 1
+
+==>
+
+SourceFile(ModuleConstant(pub,const,Identifier,"=",Expression(Integer)))
+
+# annotated constant
+
+const c: Int = 1
+
+==> 
+
+SourceFile(
+    ModuleConstant(
+        const,Identifier,
+        ":",Type(ConstructorType(TypeIdentifier)),
+        "=",Expression(Integer)
+    )
+)

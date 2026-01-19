@@ -1,0 +1,37 @@
+# simple string
+
+pub fn main() {
+    "hello"
+}
+
+==>
+
+SourceFile(ModuleFunction(pub,fn,FunctionName(Identifier),ParameterList("(",")"),Block("{",
+    Expression(String),
+"}")))
+
+# multiline string
+
+pub fn main() {
+    "hello
+how are
+you?"
+}
+
+==>
+
+SourceFile(ModuleFunction(pub,fn,FunctionName(Identifier),ParameterList("(",")"),Block("{",
+    Expression(String),
+"}")))
+
+# string with escapes
+
+pub fn main() {
+    "\thello\nworld!\r"
+}
+
+==>
+
+SourceFile(ModuleFunction(pub,fn,FunctionName(Identifier),ParameterList("(",")"),Block("{",
+    Expression(String(Escape,Escape,Escape)),
+"}")))

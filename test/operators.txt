@@ -1,0 +1,11 @@
+# boolean negation
+
+pub fn main() {
+    !todo
+}
+
+==> 
+
+SourceFile(ModuleFunction(pub,fn,FunctionName(Identifier),ParameterList("(",")"),Block("{",
+    Expression(UnaryExpression(LogicOp,Expression(Todo(todo)))),
+"}")))

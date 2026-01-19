@@ -1,0 +1,114 @@
+# Private function
+
+fn wibble() {}
+
+==>
+
+SourceFile(
+    ModuleFunction(fn,FunctionName(Identifier),ParameterList("(",")"),Block("{","}"))
+)
+
+# Pub function
+
+pub fn wibble() {}
+
+==>
+
+SourceFile(
+    ModuleFunction(pub,fn,FunctionName(Identifier),ParameterList("(",")"),Block("{","}"))
+)
+
+# Simple arguments
+
+pub fn wibble(a, b) {}
+
+==>
+
+SourceFile(
+    ModuleFunction(
+        pub,fn,FunctionName(Identifier),
+        ParameterList("(",Parameter(Identifier),",",Parameter(Identifier),")"),
+        Block("{","}")
+    )
+)
+
+# Simple arguments, trailing comma
+
+pub fn wibble(a, b,) {}
+
+==>
+
+SourceFile(
+    ModuleFunction(
+        pub,fn,FunctionName(Identifier),
+        ParameterList("(",Parameter(Identifier),",",Parameter(Identifier),",",")"),
+        Block("{","}")
+    )
+)
+
+
+# labelled arguments
+
+pub fn wibble(label a, label b) {}
+
+==>
+
+SourceFile(
+    ModuleFunction(
+        pub,fn,FunctionName(Identifier),
+        ParameterList("(",
+            Parameter(Label(Identifier),Identifier),",",
+            Parameter(Label(Identifier),Identifier),
+        ")"),
+        Block("{","}")
+    )
+)
+
+# annotated arguments
+
+pub fn wibble(a: Int, b: String) {}
+
+==>
+
+SourceFile(
+    ModuleFunction(
+        pub,fn,FunctionName(Identifier),
+        ParameterList("(",
+            Parameter(Identifier,":",Type(ConstructorType(TypeIdentifier))),",",
+            Parameter(Identifier,":",Type(ConstructorType(TypeIdentifier))),
+        ")"),
+        Block("{","}")
+    )
+)
+
+# annotated labelled arguments
+
+pub fn wibble(label a: Int, label b: String) {}
+
+==>
+
+SourceFile(
+    ModuleFunction(
+        pub,fn,FunctionName(Identifier),
+        ParameterList("(",
+            Parameter(Label(Identifier),Identifier,":",Type(ConstructorType(TypeIdentifier))),",",
+            Parameter(Label(Identifier),Identifier,":",Type(ConstructorType(TypeIdentifier))),
+        ")"),
+        Block("{","}")
+    )
+)
+
+# return annotation
+
+pub fn wibble() -> Int {}
+
+==>
+
+SourceFile(
+    ModuleFunction(
+        pub,fn,FunctionName(Identifier),
+        ParameterList("(",")"),
+        "->",Type(ConstructorType(TypeIdentifier)),
+        Block("{","}")
+    )
+)

@@ -1,0 +1,59 @@
+# todo call happens in message
+
+pub fn main() {
+    todo as hello(wibble)
+}
+
+==>
+
+SourceFile(ModuleFunction(pub,fn,FunctionName(Identifier),ParameterList("(",")"),Block("{",
+  Expression(Todo(todo,as,
+    Expression(Call(Called(Expression(Variable(Identifier))),"(",
+        Expression(Variable(Identifier)),
+    ")")))
+  ),
+"}")))
+
+# call with no arguments
+
+pub fn main() {
+    hello()
+}
+
+==>
+
+SourceFile(ModuleFunction(pub,fn,FunctionName(Identifier),ParameterList("(",")"),Block("{",
+    Expression(Call(Called(Expression(Variable(Identifier))),"(",")"))
+"}")))
+
+# panic call happens in message
+
+pub fn main() {
+    panic as call(wibble)
+}
+
+==>
+
+SourceFile(ModuleFunction(pub,fn,FunctionName(Identifier),ParameterList("(",")"),Block("{",
+  Expression(Panic(panic,as,
+    Expression(Call(Called(Expression(Variable(Identifier))),"(",
+        Expression(Variable(Identifier)),
+    ")")))
+  ),
+"}")))
+
+# unary negation happens after call
+
+pub fn main() {
+    !wibble(wobble)
+}
+
+==>
+
+SourceFile(ModuleFunction(pub,fn,FunctionName(Identifier),ParameterList("(",")"),Block("{",
+    Expression(UnaryExpression(LogicOp,
+        Expression(Call(Called(Expression(Variable(Identifier))),"(",
+            Expression(Variable(Identifier)),
+        ")")
+    ))),
+"}")))

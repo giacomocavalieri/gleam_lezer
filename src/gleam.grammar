@@ -1,0 +1,460 @@
+@precedence { 
+  subject,
+  patternField,
+  or @left
+  and @left,
+  add @left,
+  mult @left,
+  concat @left,
+  call,
+  not @left,
+  asMessage
+}
+
+@skip { whitespace | LineComment | ModuleComment | DocComment }
+
+@top SourceFile {
+  moduleAttribute*
+}
+
+moduleAttribute[@isGroup=Declaration] {
+  moduleDeclaration
+  | AttributeItem
+}
+
+AttributeItem { Attribute+ moduleDeclaration }
+Attribute {
+  "@" kw<"internal">
+  | "@" kw<"external"> "(" target "," String "," String ")"
+  | "@" kw<"target"> "(" target ")"
+}
+
+target {
+  kw<"erlang"> | kw<"javascript">
+}
+
+moduleDeclaration {
+  ModuleConstant { kw<"pub">? kw<"const"> Identifier (":" Type)? "=" Expression }
+  | ModuleFunction {
+    kw<"pub">? kw<"fn"> FunctionName ParameterList ("->" Type)?
+    Block
+  }
+  | ModuleType {
+    (kw<"pub"> | kw<"pub"> kw<"opaque">)? kw<"type"> TypeIdentifier
+    ("(" commaSep<GenericIdentifier> ")")?
+    ("{" ModuleTypeConstructor* "}")?
+  }
+}
+
+FunctionName { Identifier }
+ParameterList { "(" commaSep<Parameter> ")" }
+Parameter { Label? Identifier (":" Type)? }
+Label { Identifier }
+
+ModuleTypeConstructor { TypeIdentifier ("(" commaSep<ModuleTypeConstructorParameter> ")")? }
+ModuleTypeConstructorParameter { Type | Field { Identifier ":" Type } }
+
+Type {
+  ConstructorType { TypeIdentifier TypeConstructorParameterList? }
+  | GenericIdentifier
+  | TupleType { "#(" commaSep<Type> ")" }
+  | FunctionType { kw<"fn"> "(" commaSep<Type> ")" "->" Type }
+}
+TypeConstructorParameterList { "(" commaSep<Type> ")" }
+
+Block { "{" statement* "}" } 
+
+statement { Expression }
+
+Expression {
+  String
+  | Integer
+  | Float
+  | Todo
+  | Panic
+  // | Echo
+  | Variable { Identifier }
+  | Case
+  | BinaryExpression
+  | UnaryExpression
+  | Call
+  | blockExpression { Block }
+}
+
+Todo { kw<"todo"> (kw<"as"> !asMessage Expression)? }
+Panic { kw<"panic"> (kw<"as"> !asMessage Expression)? }
+// Echo { kw<"echo"> Expression (kw<"as"> !asMessage Expression) }
+
+Call { 
+  Called { Expression !call } "(" (callArgument ("," callArgument)* ","?)? ")"
+}
+callArgument {
+  Expression
+  | labelled { Label ":" Expression? }
+}
+
+Case { kw<"case"> commaSep1<!subject Expression> "{" caseBranch* "}" }
+caseBranch { commaSep1<Pattern> "->" Expression }
+Pattern {
+  VariablePattern { Identifier }
+  | ConstructorPattern { TypeIdentifier constructorPatternFieldList? }
+  | Float
+  | Integer
+  | String
+  | StringPrefix { String ConcatOp { "<>" } Identifier }
+  | Aliased { Pattern kw<"as"> Identifier }
+}
+constructorPatternFieldList {
+  "(" Discard? ")"
+  | "(" constructorPatternField ("," constructorPatternField)* ("," Discard?)? ")"
+}
+constructorPatternField {
+  Pattern
+  | labelled { Label ":" Pattern? }
+}
+
+BinaryExpression {
+  Expression !add ArithOp { "+" | "-" } Expression
+  | Expression !mult ArithOp { "*" | "/" | "%" } Expression
+  | Expression !and LogicOp { "&&" } Expression
+  | Expression !or LogicOp { "||" } Expression
+  | Expression !concat ConcatOp { "<>" } Expression
+}
+
+UnaryExpression {
+  !not LogicOp { "!" } Expression
+}
+
+Identifier { lowercaseIdentifier }
+TypeIdentifier { uppercaseIdentifier }
+GenericIdentifier { lowercaseIdentifier }
+
+
+@skip {} {
+  String[isolate] { stringStart (Escape | stringContent)* stringEnd }
+}
+
+commaSep<expr> { commaSep1<expr>? }
+commaSep1<expr> { expr ("," expr)* ","? }
+kw<term> { @specialize[@name={term}]<lowercaseIdentifier, term> }
+
+
+@tokens {
+  whitespace { $[ \t\r\n] }
+
+  Discard { ".." }
+
+  Integer {
+    "-"? $[0-9] $[0-9_]*
+    | "-"? "0x" $[0-9a-fA-F_]+
+    | "-"? "0b" $[01_]+
+    | "-"? "0o" $[0-7_]+
+  }
+  Float {
+    "-"? $[0-9] $[0-9_]* "." $[0-9_]* ("e" "-"? $[0-9_]+)?
+  }
+  @precedence { Float, Integer, "-" }
+  
+  Escape { "\\u{" $[0-9a-fA-F]+ "}" | "\\n" | "\\t" | "\\r" }
+
+  ModuleComment[isolate] { "////" ![\n]* }
+  DocComment[isolate] { "///" ![\n]* }
+  LineComment[isolate] { "//" ![\n]* }
+  @precedence { ModuleComment, DocComment, LineComment, "/" }
+
+  stringStart { '"' }
+  stringContent { !["\\\n]* "\n" | !["\\\n]+ }
+  stringEnd { '"' }
+
+  lowercaseIdentifier { $[a-z_] $[a-z0-9_]* }
+  uppercaseIdentifier { $[A-Z] $[a-zA-Z0-9]* }
+
+  @precedence { stringStart, lowercaseIdentifier }
+
+  "[" "]" "{" "}" "(" ")" "#("
+  ":" "," "=" "->" ".." "@"
+}
+
+@external propSource gleamHighlight from "./highlight"
+
+@detectDelim
+
+
+
+
+/*
+
+
+EnumVariant {
+  Vis? Identifier (FieldDeclarationList | OrderedFieldDeclarationList)? ("=" expression)?
+}
+
+FieldDeclarationList {
+  "{" commaSep<Attribute* FieldDeclaration> "}"
+}
+
+FieldDeclaration {
+  Vis? FieldIdentifier ":" type
+}
+
+OrderedFieldDeclarationList {
+  "(" commaSep<Attribute* Vis? type> ")"
+}
+
+functionModifier {
+  kw<"async"> | ckw<"default"> | kw<"const"> | kw<"unsafe"> | externModifier
+}
+
+TypeBoundClause { (HigherRankedTraitBound | type) TraitBounds }
+
+TraitBounds {
+  ":" plusSep<type | Lifetime | HigherRankedTraitBound | RemovedTraitBound>
+}
+
+HigherRankedTraitBound {
+  kw<"for"> TypeParameterList type
+}
+
+RemovedTraitBound {
+  "?" type
+}
+
+typeParam[@inline] {
+  Lifetime |
+  TypeIdentifier |
+  ConstrainedTypeParameter |
+  OptionalTypeParameter |
+  ConstParameter
+}
+
+TypeParameterList {
+  tpOpen !preferGenerics (typeParam !preferGenerics ("," typeParam? !preferGenerics)*)? tpClose
+}
+
+ConstParameter {
+  kw<"const"> BoundIdentifier ":" type
+}
+
+ConstrainedTypeParameter {
+  (Lifetime | TypeIdentifier) TraitBounds
+}
+
+OptionalTypeParameter {
+  (TypeIdentifier | ConstrainedTypeParameter) "=" type
+}
+
+type[@isGroup=Type] {
+  typePath
+  | GenericType
+  | TupleType { "(" commaSep1<type> ")" }
+  | FunctionType
+}
+
+FunctionType {
+  ForLifetimes { kw<"for"> tpOpen commaSep<Lifetime> tpClose }?
+  (typePath | functionModifier* kw<"fn">)
+  !params ParamList {
+    "(" commaSep<Attribute* SelfParameter | VariadicParameter { "..." } | kw<"_"> | Parameter { type }> ")"
+  }
+  ("->" type)?
+}
+
+GenericType {
+  typePath !typeArgs TypeArgList
+}
+
+TypeArgList {
+  tpOpen commaSep1<type | TypeBinding | Lifetime | literal | Block> tpClose
+}
+
+TypeBinding {
+  TypeIdentifier "=" type
+}
+
+expression[@isGroup=Expression] { blockExpression | nonBlockExpression }
+
+nonBlockExpression {
+  UnaryExpression { (ArithOp { "-" } | DerefOp { "*" } | LogicOp { "!" }) !unary expression } |
+  ReferenceExpression { "&" kw<"mut">? expression } |
+  TryExpression { expression !try "?" } |
+  BinaryExpression |
+  AssignmentExpression { expression !assign ("=" | UpdateOp) expression } |
+  TypeCastExpression { expression !cast kw<"as"> type } |
+  ReturnExpression { kw<"return"> (!return expression)? } |
+  RangeExpression { expression? !range (".." | "..." | "..=") expression? } |
+  CallExpression { expression !call ArgList } |
+  literal |
+  path |
+  AwaitExpression { expression !deref "." kw<"await"> } |
+  FieldExpression |
+  GenericFunction { (path | FieldExpression) !scope "::" TypeArgList } |
+  BreakExpression { kw<"break"> LoopLabel? (!return expression)? } |
+  ContinueExpression { kw<"continue"> LoopLabel? } |
+  IndexExpression { expression !deref "[" expression "]" } |
+  ArrayExpression { "[" (expression ";" expression | commaSep1<expression>)? "]" } |
+  TupleExpression { "(" expression ("," expression?)+ ")" } |
+  UnitExpression { "(" ")" } |
+  ClosureExpression { kw<"move">? ClosureParamList (("->" type)? !statement Block | expression) } |
+  ParenthesizedExpression { "(" expression ")" } |
+  StructExpression { structName FieldInitializerList }
+}
+
+FieldExpression { expression !deref "." (FieldIdentifier | Integer) }
+
+QualifiedScope { tpOpen type (kw<"as"> type)? tpClose }
+
+pathIdent<and> {
+  kw<"self"> |
+  kw<"super"> |
+  kw<"crate"> |
+  and
+}
+
+pathSegment {
+  pathIdent<ScopeIdentifier> ~path !scope "::" (TypeArgList "::")?
+}
+
+path {
+  pathIdent<Identifier> ~path |
+  ScopedIdentifier {
+    (("::" | QualifiedScope !scope "::") pathSegment* | pathSegment+) pathIdent<Identifier> ~path
+  }
+}
+
+typePathSegment {
+  pathIdent<ScopeIdentifier> ~path ((!scope "::")? TypeArgList)? !scope "::"
+}
+
+typePath {
+  SelfType { kw<"self"> } ~path |
+  TypeIdentifier ~path |
+  ScopedTypeIdentifier {
+    (("::" | QualifiedScope !scope "::") typePathSegment* | typePathSegment+) pathIdent<TypeIdentifier> ~path
+  }
+}
+
+simplePathPrefix[@inline] {
+  "::" (pathIdent<ScopeIdentifier> ~path !scope "::")* |
+  (pathIdent<ScopeIdentifier> ~path !scope "::")+
+}
+
+simplePath {
+  pathIdent<Identifier> ~path |
+  ScopedIdentifier { simplePathPrefix pathIdent<Identifier> ~path }
+}
+
+structName {
+  pathIdent<TypeIdentifier> ~path |
+  ScopedTypeIdentifier {
+    (("::" | QualifiedScope !scope "::") pathSegment* | pathSegment+) pathIdent<TypeIdentifier> ~path
+  }
+}
+
+patternPath {
+  BoundIdentifier ~path |
+  SelfPattern { kw<"self"> ~path } |
+  ScopedIdentifier {
+    (("::" | QualifiedScope !scope "::") pathSegment* | pathSegment+) pathIdent<Identifier> ~path
+  }
+}
+
+BinaryExpression {
+  expression !add ArithOp { "+" | "-" } expression |
+  expression !mult ArithOp { "*" | "/" | "%" } expression |
+  expression !shift BitOp { "<<" | ">>" } expression |
+  expression !bitAnd BitOp { "&" } expression |
+  expression !bitXor BitOp { "^" } expression |
+  expression !bitOr BitOp { "|" } expression |
+  expression !compare CompareOp expression |
+  expression !and LogicOp { "&&" } expression |
+  expression !or LogicOp { "||" } expression
+}
+
+ArgList {
+  "(" commaSep<Attribute* expression> ")"
+}
+
+FieldInitializerList {
+  "{" commaSep<fieldInitializer> "}"
+}
+
+fieldInitializer {
+  ShorthandFieldInitializer { Attribute* Identifier } |
+  FieldInitializer { Attribute* FieldIdentifier ":" expression } |
+  BaseFieldInitializer { ".." expression }
+}
+
+IfExpression {
+  kw<"if"> cond Block (!else kw<"else"> (Block | IfExpression))?
+}
+
+cond {
+  expression |
+  LetDeclaration { kw<"let"> pattern "=" expression }
+}
+
+Guard { kw<"if"> expression }
+
+MatchArm<after> {
+  Attribute* pattern Guard?
+  "=>" (nonBlockExpression after | !block blockExpression)
+}
+
+ClosureParamList[@name=ParamList] {
+  closureParamDelim commaSep<Parameter { (!mut kw<"mut">)? pattern (":" type)?}> closureParamDelim
+}
+
+Block {
+  "{"
+  statement*
+  ExpressionStatement { expression }?
+  "}"
+}
+
+pattern[@isGroup=Pattern] {
+  LiteralPattern { literalPattern } |
+  patternPath |
+  TuplePattern { structName? "(" commaSep<pattern> ")" } |
+  StructPattern {
+    structName
+    FieldPatternList { "{" commaSep<FieldPattern | ".."> "}" }
+  } |
+  RefPattern { kw<"ref"> !unary pattern } |
+  SlicePattern { "[" commaSep<pattern> "]" } |
+  CapturedPattern { BoundIdentifier "@" pattern } |
+  ReferencePattern { "&" !unary (!mut kw<"mut">)? pattern } |
+  ".." |
+  MutPattern { kw<"mut"> !unary pattern } |
+  RangePattern { (literalPattern | path) ("..." | "..=") (literalPattern | path) } |
+  OrPattern { pattern !or "|" pattern } |
+  kw<"_">
+}
+
+FieldPattern {
+  kw<"ref">? (!mut kw<"mut">)? (BoundIdentifier | FieldIdentifier ":" pattern)
+}
+
+literal {
+  String |
+  Integer |
+  Float
+}
+
+literalPattern {
+  literal |
+  ArithOp { "-" } (Integer | Float)
+}
+
+FieldIdentifier { lowercaseIdentifier }
+ScopeIdentifier { lowercaseIdentifier }
+BoundIdentifier { lowercaseIdentifier }
+
+kw<term> { @specialize[@name={term}]<lowercaseIdentifier, term> }
+ckw<term> { @extend[@name={term}]<lowercaseIdentifier, term> }
+
+
+@external tokens closureParam from "./tokens" { closureParamDelim[@name="|"] }
+@external tokens tpDelim from "./tokens" { tpOpen[@name="<"], tpClose[@name=">"] }
+@external tokens literalTokens from "./tokens" { Float }
+
+*/

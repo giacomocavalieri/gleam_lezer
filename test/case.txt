@@ -1,0 +1,198 @@
+# variable pattern
+
+pub fn wibble() {
+    case todo {
+        a -> todo
+    }
+}
+
+==>
+
+SourceFile(ModuleFunction(pub,fn,FunctionName(Identifier),ParameterList("(",")"),Block("{",
+    Expression(Case(case,Expression(Todo(todo)),"{",
+        Pattern(VariablePattern(Identifier)),"->",Expression(Todo(todo)),
+    "}")),
+"}")))
+
+# literal string pattern
+
+pub fn wibble() {
+    case todo {
+        "a string" -> todo
+    }
+}
+
+==>
+
+SourceFile(ModuleFunction(pub,fn,FunctionName(Identifier),ParameterList("(",")"),Block("{",
+    Expression(Case(case,Expression(Todo(todo)),"{",
+        Pattern(String),"->",Expression(Todo(todo)),
+    "}")),
+"}")))
+
+# string prefix pattern
+
+pub fn wibble() {
+    case todo {
+        "a string" <> rest -> todo
+    }
+}
+
+==>
+
+SourceFile(ModuleFunction(pub,fn,FunctionName(Identifier),ParameterList("(",")"),Block("{",
+    Expression(Case(case,Expression(Todo(todo)),"{",
+        Pattern(StringPrefix(String,ConcatOp,Identifier)),"->",Expression(Todo(todo)),
+    "}")),
+"}")))
+
+# string prefix with discard pattern
+
+pub fn wibble() {
+    case todo {
+        "a string" <> _rest -> todo
+    }
+}
+
+==>
+
+SourceFile(ModuleFunction(pub,fn,FunctionName(Identifier),ParameterList("(",")"),Block("{",
+    Expression(Case(case,Expression(Todo(todo)),"{",
+        Pattern(StringPrefix(String,ConcatOp,Identifier)),"->",Expression(Todo(todo)),
+    "}")),
+"}")))
+
+# int pattern
+
+pub fn wibble() {
+    case todo {
+        1 -> todo
+    }
+}
+
+==>
+
+SourceFile(ModuleFunction(pub,fn,FunctionName(Identifier),ParameterList("(",")"),Block("{",
+    Expression(Case(case,Expression(Todo(todo)),"{",
+        Pattern(Integer),"->",Expression(Todo(todo)),
+    "}")),
+"}")))
+
+# float pattern
+
+pub fn wibble() {
+    case todo {
+        3.123 -> todo
+    }
+}
+
+==>
+
+SourceFile(ModuleFunction(pub,fn,FunctionName(Identifier),ParameterList("(",")"),Block("{",
+    Expression(Case(case,Expression(Todo(todo)),"{",
+        Pattern(Float),"->",Expression(Todo(todo)),
+    "}")),
+"}")))
+
+# aliased pattern
+
+pub fn wibble() {
+    case todo {
+        3.123 as wibble -> todo
+    }
+}
+
+==>
+
+SourceFile(ModuleFunction(pub,fn,FunctionName(Identifier),ParameterList("(",")"),Block("{",
+    Expression(Case(case,Expression(Todo(todo)),"{",
+        Pattern(Aliased(Pattern(Float),as,Identifier)),"->",Expression(Todo(todo)),
+    "}")),
+"}")))
+
+# case with block
+
+pub fn wibble() {
+    case todo {
+        Nil -> {
+            todo
+            todo
+        }
+    }
+}
+
+==>
+
+SourceFile(ModuleFunction(pub,fn,FunctionName(Identifier),ParameterList("(",")"),Block("{",
+    Expression(Case(case,Expression(Todo(todo)),"{",
+        Pattern(ConstructorPattern(TypeIdentifier)),"->",Expression(Block("{",
+            Expression(Todo(todo)),
+            Expression(Todo(todo)),
+        "}")),
+    "}")),
+"}")))
+
+# constructor with discard pattern
+
+pub fn calculate_pay(employee) {
+  case employee {
+    FullTime(salary, ..) -> salary / 12
+  }
+}
+
+==>
+
+SourceFile(ModuleFunction(pub,fn,FunctionName(Identifier),ParameterList("(",Parameter(Identifier),")"), Block("{",
+    Expression(Case(case,Expression(Variable(Identifier)),"{",
+        Pattern(ConstructorPattern(TypeIdentifier,"(",Pattern(VariablePattern(Identifier)),",",Discard,")")),"->",
+            Expression(BinaryExpression(Expression(Variable(Identifier)),ArithOp,Expression(Integer))),
+    "}")),
+"}")))
+
+# constructor with labelled field
+
+pub fn calculate_pay(employee) {
+  case employee {
+    FullTime(salary: wibble) -> wibble / 12
+  }
+}
+
+==>
+
+SourceFile(ModuleFunction(pub,fn,FunctionName(Identifier),ParameterList("(",Parameter(Identifier),")"), Block("{",
+    Expression(Case(case,Expression(Variable(Identifier)),"{",
+        Pattern(ConstructorPattern(TypeIdentifier,"(",
+            Label(Identifier),":",Pattern(VariablePattern(Identifier))
+        ")")),
+        "->",
+        Expression(BinaryExpression(
+            Expression(Variable(Identifier)),
+            ArithOp,
+            Expression(Integer)
+        )),
+    "}")),
+"}")))
+
+# constructor with label shorthand syntax
+
+pub fn calculate_pay(employee) {
+  case employee {
+    FullTime(salary:) -> salary / 12
+  }
+}
+
+==>
+
+SourceFile(ModuleFunction(pub,fn,FunctionName(Identifier),ParameterList("(",Parameter(Identifier),")"), Block("{",
+    Expression(Case(case,Expression(Variable(Identifier)),"{",
+        Pattern(ConstructorPattern(TypeIdentifier,"(",
+            Label(Identifier),":"
+        ")")),
+        "->",
+        Expression(BinaryExpression(
+            Expression(Variable(Identifier)),
+            ArithOp,
+            Expression(Integer)
+        )),
+    "}")),
+"}")))
