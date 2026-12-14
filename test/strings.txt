@@ -7,7 +7,7 @@ pub fn main() {
 ==>
 
 SourceFile(ModuleFunction(pub,fn,FunctionName(Identifier),ParameterList("(",")"),Block("{",
-    Expression(String),
+    String,
 "}")))
 
 # multiline string
@@ -21,7 +21,7 @@ you?"
 ==>
 
 SourceFile(ModuleFunction(pub,fn,FunctionName(Identifier),ParameterList("(",")"),Block("{",
-    Expression(String),
+    String,
 "}")))
 
 # string with escapes
@@ -33,5 +33,5 @@ pub fn main() {
 ==>
 
 SourceFile(ModuleFunction(pub,fn,FunctionName(Identifier),ParameterList("(",")"),Block("{",
-    Expression(String(Escape,Escape,Escape)),
+    String(Escape,Escape,Escape),
 "}")))

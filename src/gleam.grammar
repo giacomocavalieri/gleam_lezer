@@ -36,7 +36,7 @@ target {
 }
 
 moduleDeclaration {
-  ModuleConstant { kw<"pub">? kw<"const"> Identifier (":" Type)? "=" Expression }
+  ModuleConstant { kw<"pub">? kw<"const"> Identifier (":" Type)? "=" expression }
   | ModuleFunction {
     kw<"pub">? kw<"fn"> FunctionName ParameterList ("->" Type)?
     Block
@@ -66,9 +66,9 @@ TypeConstructorParameterList { "(" commaSep<Type> ")" }
 
 Block { "{" statement* "}" } 
 
-statement { Expression }
+statement { expression }
 
-Expression {
+expression {
   String
   | Integer
   | Float
@@ -80,23 +80,23 @@ Expression {
   | BinaryExpression
   | UnaryExpression
   | Call
-  | blockExpression { Block }
+  | Block
 }
 
-Todo { kw<"todo"> (!asMessage kw<"as"> Expression)? }
-Panic { kw<"panic"> (!asMessage kw<"as"> Expression)? }
-Echo { kw<"echo"> Expression (!asMessage kw<"as"> Expression)? }
+Todo { kw<"todo"> (!asMessage kw<"as"> expression)? }
+Panic { kw<"panic"> (!asMessage kw<"as"> expression)? }
+Echo { kw<"echo"> expression (!asMessage kw<"as"> expression)? }
 
 Call { 
-  Called { Expression !call } "(" (callArgument ("," callArgument)* ","?)? ")"
+  Called { expression !call } "(" (callArgument ("," callArgument)* ","?)? ")"
 }
 callArgument {
-  Expression
-  | labelled { Label ":" Expression? }
+  expression
+  | labelled { Label ":" expression? }
 }
 
-Case { kw<"case"> commaSep1<!subject Expression> "{" caseBranch* "}" }
-caseBranch { commaSep1<Pattern> "->" Expression }
+Case { kw<"case"> commaSep1<!subject expression> "{" caseBranch* "}" }
+caseBranch { commaSep1<Pattern> "->" expression }
 Pattern {
   VariablePattern { Identifier }
   | ConstructorPattern { TypeIdentifier constructorPatternFieldList? }
@@ -116,15 +116,15 @@ constructorPatternField {
 }
 
 BinaryExpression {
-  Expression !add ArithOp { "+" | "-" } Expression
-  | Expression !mult ArithOp { "*" | "/" | "%" } Expression
-  | Expression !and LogicOp { "&&" } Expression
-  | Expression !or LogicOp { "||" } Expression
-  | Expression !concat ConcatOp { "<>" } Expression
+  expression !add ArithOp { "+" | "-" } expression
+  | expression !mult ArithOp { "*" | "/" | "%" } expression
+  | expression !and LogicOp { "&&" } expression
+  | expression !or LogicOp { "||" } expression
+  | expression !concat ConcatOp { "<>" } expression
 }
 
 UnaryExpression {
-  !not LogicOp { "!" } Expression
+  !not LogicOp { "!" } expression
 }
 
 Identifier { lowercaseIdentifier }

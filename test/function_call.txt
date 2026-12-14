@@ -7,10 +7,10 @@ pub fn main() {
 ==>
 
 SourceFile(ModuleFunction(pub,fn,FunctionName(Identifier),ParameterList("(",")"),Block("{",
-  Expression(Todo(todo,as,
-    Expression(Call(Called(Expression(Variable(Identifier))),"(",
-        Expression(Variable(Identifier)),
-    ")")))
+  Todo(todo,as,
+    Call(Called(Variable(Identifier)),"(",
+        Variable(Identifier),
+    ")")
   ),
 "}")))
 
@@ -23,7 +23,7 @@ pub fn main() {
 ==>
 
 SourceFile(ModuleFunction(pub,fn,FunctionName(Identifier),ParameterList("(",")"),Block("{",
-    Expression(Call(Called(Expression(Variable(Identifier))),"(",")"))
+    Call(Called(Variable(Identifier)),"(",")")
 "}")))
 
 # panic call happens in message
@@ -35,11 +35,10 @@ pub fn main() {
 ==>
 
 SourceFile(ModuleFunction(pub,fn,FunctionName(Identifier),ParameterList("(",")"),Block("{",
-  Expression(Panic(panic,as,
-    Expression(Call(Called(Expression(Variable(Identifier))),"(",
-        Expression(Variable(Identifier)),
-    ")")))
-  ),
+  Panic(panic,as,
+    Call(Called(Variable(Identifier)),"(",
+        Variable(Identifier),
+    ")")),
 "}")))
 
 # unary negation happens after call
@@ -51,9 +50,8 @@ pub fn main() {
 ==>
 
 SourceFile(ModuleFunction(pub,fn,FunctionName(Identifier),ParameterList("(",")"),Block("{",
-    Expression(UnaryExpression(LogicOp,
-        Expression(Call(Called(Expression(Variable(Identifier))),"(",
-            Expression(Variable(Identifier)),
-        ")")
-    ))),
+    UnaryExpression(LogicOp,
+        Call(Called(Variable(Identifier)),"(",
+            Variable(Identifier),
+    ")")),
 "}")))

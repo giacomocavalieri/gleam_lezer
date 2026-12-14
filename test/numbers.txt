@@ -7,7 +7,7 @@ pub fn main() {
 ==>
 
 SourceFile(ModuleFunction(pub,fn,FunctionName(Identifier),ParameterList("(",")"),Block("{",
-    Expression(Integer),
+    Integer,
 "}")))
 
 # binary int
@@ -19,7 +19,7 @@ pub fn main() {
 ==>
 
 SourceFile(ModuleFunction(pub,fn,FunctionName(Identifier),ParameterList("(",")"),Block("{",
-    Expression(Integer),
+    Integer,
 "}")))
 
 # octal int
@@ -31,7 +31,7 @@ pub fn main() {
 ==>
 
 SourceFile(ModuleFunction(pub,fn,FunctionName(Identifier),ParameterList("(",")"),Block("{",
-    Expression(Integer),
+    Integer,
 "}")))
 
 # hex int
@@ -43,7 +43,7 @@ pub fn main() {
 ==>
 
 SourceFile(ModuleFunction(pub,fn,FunctionName(Identifier),ParameterList("(",")"),Block("{",
-    Expression(Integer),
+    Integer,
 "}")))
 
 # negative int
@@ -55,7 +55,7 @@ pub fn main() {
 ==>
 
 SourceFile(ModuleFunction(pub,fn,FunctionName(Identifier),ParameterList("(",")"),Block("{",
-    Expression(Integer),
+    Integer,
 "}")))
 
 # simple float
@@ -67,7 +67,7 @@ pub fn main() {
 ==>
 
 SourceFile(ModuleFunction(pub,fn,FunctionName(Identifier),ParameterList("(",")"),Block("{",
-    Expression(Float),
+    Float,
 "}")))
 
 # negative float
@@ -79,5 +79,5 @@ pub fn main() {
 ==>
 
 SourceFile(ModuleFunction(pub,fn,FunctionName(Identifier),ParameterList("(",")"),Block("{",
-    Expression(Float),
+    Float,
 "}")))

@@ -4,7 +4,7 @@ const a = 1
 
 ==>
 
-SourceFile(ModuleConstant(const,Identifier,"=",Expression(Integer)))
+SourceFile(ModuleConstant(const,Identifier,"=",Integer))
 
 # public constant
 
@@ -12,7 +12,7 @@ pub const b = 1
 
 ==>
 
-SourceFile(ModuleConstant(pub,const,Identifier,"=",Expression(Integer)))
+SourceFile(ModuleConstant(pub,const,Identifier,"=",Integer))
 
 # annotated constant
 
@@ -24,6 +24,6 @@ SourceFile(
     ModuleConstant(
         const,Identifier,
         ":",Type(ConstructorType(TypeIdentifier)),
-        "=",Expression(Integer)
+        "=",Integer
     )
 )

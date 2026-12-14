@@ -7,5 +7,5 @@ pub fn main() {
 ==> 
 
 SourceFile(ModuleFunction(pub,fn,FunctionName(Identifier),ParameterList("(",")"),Block("{",
-    Expression(UnaryExpression(LogicOp,Expression(Todo(todo)))),
+    UnaryExpression(LogicOp,Todo(todo)),
 "}")))
