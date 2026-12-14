@@ -9,11 +9,9 @@ export const gleamHighlight = styleTags({
   "Integer": tags.integer,
   "Float": tags.float,
 
-  "ModuleFunction/Identifier": tags.function(tags.name),
-  "ParameterLabel/Identifier": tags.labelName,
   "Identifier": tags.name,
   "TypeIdentifier": tags.typeName,
-  "FunctionName Called": tags.function,
+  "FunctionName Called/Variable": tags.function,
   "Label": tags.labelName,
 
   "Discard": extra.discard,
