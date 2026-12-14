@@ -8,7 +8,9 @@
   concat @left,
   call,
   not @left,
-  asMessage
+  asMessage,
+
+  aaa
 }
 
 @skip { whitespace | LineComment | ModuleComment | DocComment }
@@ -72,7 +74,7 @@ Expression {
   | Float
   | Todo
   | Panic
-  // | Echo
+  | Echo
   | Variable { Identifier }
   | Case
   | BinaryExpression
@@ -81,9 +83,9 @@ Expression {
   | blockExpression { Block }
 }
 
-Todo { kw<"todo"> (kw<"as"> !asMessage Expression)? }
-Panic { kw<"panic"> (kw<"as"> !asMessage Expression)? }
-// Echo { kw<"echo"> Expression (kw<"as"> !asMessage Expression) }
+Todo { kw<"todo"> (!asMessage kw<"as"> Expression)? }
+Panic { kw<"panic"> (!asMessage kw<"as"> Expression)? }
+Echo { kw<"echo"> Expression (!asMessage kw<"as"> Expression)? }
 
 Call { 
   Called { Expression !call } "(" (callArgument ("," callArgument)* ","?)? ")"

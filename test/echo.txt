@@ -1,0 +1,41 @@
+# Echo with expression
+
+pub fn wibble() {
+  echo 1
+}
+
+==>
+
+SourceFile(
+    ModuleFunction(pub,fn,FunctionName(Identifier),ParameterList("(",")"),Block("{",
+        Expression(Echo(echo,Expression(Integer))),
+    "}"))
+)
+
+# Echo with expression and message
+
+pub fn wibble() {
+  echo 1 as "hello"
+}
+
+==>
+
+SourceFile(
+    ModuleFunction(pub,fn,FunctionName(Identifier),ParameterList("(",")"),Block("{",
+        Expression(Echo(echo,Expression(Integer),as,Expression(String))),
+    "}"))
+)
+
+# Echo with todo and message, message belongs to todo
+
+pub fn wibble() {
+  echo todo as "hello"
+}
+
+==>
+
+SourceFile(
+    ModuleFunction(pub,fn,FunctionName(Identifier),ParameterList("(",")"),Block("{",
+        Expression(Echo(echo,Expression(Todo(todo,as,Expression(String))))),
+    "}"))
+)
