@@ -9,3 +9,53 @@ pub fn main() {
 SourceFile(ModuleFunction(pub,fn,FunctionName(Identifier),ParameterList("(",")"),Block("{",
     UnaryExpression(LogicOp,Todo(todo)),
 "}")))
+
+# and has greater precedence over or
+
+pub fn main() {
+    a || b && c
+}
+
+==>
+
+SourceFile(
+    ModuleFunction(pub,fn,FunctionName(Identifier),ParameterList("(",")"),Block("{",
+        BinaryExpression(
+            Variable(Identifier)
+            LogicOp,
+            BinaryExpression(Variable(Identifier),LogicOp,Variable(Identifier)),
+        ),
+    "}"))
+)
+
+# negation has greater precedence over or
+
+pub fn main() {
+    !a || b
+}
+
+==>
+
+SourceFile(
+    ModuleFunction(pub,fn,FunctionName(Identifier),ParameterList("(",")"),Block("{",
+        BinaryExpression(
+            UnaryExpression(LogicOp,Variable(Identifier))
+            LogicOp,
+            Variable(Identifier),
+        ),
+    "}"))
+)
+
+# unary negation has lower precedence over function call
+
+pub fn main() {
+    !wibble(1)
+}
+
+==>
+
+SourceFile(
+    ModuleFunction(pub,fn,FunctionName(Identifier),ParameterList("(",")"),Block("{",
+        UnaryExpression(LogicOp,Call(Called(Variable(Identifier)),"(",Integer,")")),
+    "}"))
+)

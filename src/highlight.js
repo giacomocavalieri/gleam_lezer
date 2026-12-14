@@ -21,6 +21,7 @@ export const gleamHighlight = styleTags({
   "ArithOp": tags.arithmeticOperator,
   "LogicOp": tags.logicOperator,
   "ConcatOp": tags.operator,
+  "CompareOp": tags.compareOperator,
 
   "( )": tags.paren,
   "[ ]": tags.squareBracket,

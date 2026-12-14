@@ -1,16 +1,16 @@
 @precedence { 
   subject,
   patternField,
-  or @left
-  and @left,
-  add @left,
-  mult @left,
-  concat @left,
   call,
   not @left,
-  asMessage,
-
-  aaa
+  binopMult @left,
+  binopAdd @left,
+  binopComparison @left,
+  binopEquality @left,
+  binopAnd @left,
+  binopOr @left,
+  binopConcat @left,
+  asMessage
 }
 
 @skip { whitespace | LineComment | ModuleComment | DocComment }
@@ -124,11 +124,13 @@ constructorPatternField {
 }
 
 BinaryExpression {
-  expression !add ArithOp { "+" | "-" } expression
-  | expression !mult ArithOp { "*" | "/" | "%" } expression
-  | expression !and LogicOp { "&&" } expression
-  | expression !or LogicOp { "||" } expression
-  | expression !concat ConcatOp { "<>" } expression
+  expression !binopOr LogicOp { "||" } expression
+  | expression !binopAnd LogicOp { "&&" } expression
+  | expression !binopEquality CompareOp { "==" | "!=" } expression
+  | expression !binopComparison CompareOp { ">" | ">=" | ">." | ">=." | "<" | "<=" | "<." | "<=." } expression
+  | expression !binopConcat ConcatOp { "<>" } expression
+  | expression !binopAdd ArithOp { "+" | "-" | "+." | "-." } expression
+  | expression !binopMult ArithOp { "*" | "/" | "%" | "*." | "/." } expression
 }
 
 UnaryExpression {
