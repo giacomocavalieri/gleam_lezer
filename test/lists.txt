@@ -1,0 +1,83 @@
+# Empty list
+
+pub fn wibble() {
+    []
+}
+
+==>
+
+SourceFile(
+    ModuleFunction(pub,fn,FunctionName(Identifier),ParameterList("(",")"),Block("{",
+        List("[","]"),
+    "}"))
+)
+
+# List with a single item
+
+pub fn wibble() {
+    [1]
+}
+
+==>
+
+SourceFile(
+    ModuleFunction(pub,fn,FunctionName(Identifier),ParameterList("(",")"),Block("{",
+        List("[",Integer,"]"),
+    "}"))
+)
+
+# List with a trailing comma item
+
+pub fn wibble() {
+    [1,2,]
+}
+
+==>
+
+SourceFile(
+    ModuleFunction(pub,fn,FunctionName(Identifier),ParameterList("(",")"),Block("{",
+        List("[",Integer,Integer,"]"),
+    "}"))
+)
+
+# List with spread
+
+pub fn wibble() {
+    ["hello", ..rest]
+}
+
+==>
+
+SourceFile(
+    ModuleFunction(pub,fn,FunctionName(Identifier),ParameterList("(",")"),Block("{",
+        List("[",String,Spread("..", Variable(Identifier))"]"),
+    "}"))
+)
+
+# List spread is only allowed after a comma
+
+pub fn wibble() {
+    ["hello" ..rest]
+}
+
+==>
+
+SourceFile(
+    ModuleFunction(pub,fn,FunctionName(Identifier),ParameterList("(",")"),Block("{",
+        List("[",String,⚠,Spread("..", Variable(Identifier))"]"),
+    "}"))
+)
+
+# List spread is only allowed after a single comma
+
+pub fn wibble() {
+    ["hello",, ..rest]
+}
+
+==>
+
+SourceFile(
+    ModuleFunction(pub,fn,FunctionName(Identifier),ParameterList("(",")"),Block("{",
+        List("[",String,⚠,Spread("..", Variable(Identifier))"]"),
+    "}"))
+)

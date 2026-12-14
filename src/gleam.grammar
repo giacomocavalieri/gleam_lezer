@@ -75,6 +75,7 @@ expression {
   | Todo
   | Panic
   | Echo
+  | List
   | Variable { Identifier }
   | Case
   | BinaryExpression
@@ -86,6 +87,13 @@ expression {
 Todo { kw<"todo"> (!asMessage kw<"as"> expression)? }
 Panic { kw<"panic"> (!asMessage kw<"as"> expression)? }
 Echo { kw<"echo"> expression (!asMessage kw<"as"> expression)? }
+
+List { "[" listItems "]" }
+listItems {
+  ()
+  | expression ("," listItems)?
+  | Spread { ".." expression }
+}
 
 Call { 
   Called { expression !call } "(" (callArgument ("," callArgument)* ","?)? ")"
